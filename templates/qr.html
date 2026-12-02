@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>رموز QR للطاولات | Fish Town</title>
+<link href="https://fonts.googleapis.com/css2?family=Lalezar&family=Readex+Pro:wght@400;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0B1F42;color:#fff;font:400 15px/1.7 "Readex Pro",system-ui,Tahoma,sans-serif}
+.bar{background:#07152D;border-bottom:1px solid rgba(212,175,95,.4);padding:12px 20px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.bar a{color:#EBD08A;text-decoration:none;font-weight:600}
+main{max-width:980px;margin:0 auto;padding:22px 18px 40px}
+h1{margin:0 0 4px;font:400 2rem/1.2 "Lalezar","Readex Pro",sans-serif;color:#EBD08A}
+.muted{color:#B9C6DE;margin:0 0 16px}
+.panel{background:#12305E;border:1px solid rgba(212,175,95,.5);border-radius:14px;padding:16px 18px;margin-bottom:18px}
+.row{display:flex;gap:14px;flex-wrap:wrap;align-items:flex-end}
+.field{display:flex;flex-direction:column;gap:4px;flex:1;min-width:220px}
+.field.sm{flex:0 0 130px;min-width:110px}
+label{font-weight:600;font-size:.88rem;color:#EBD08A}
+input{padding:10px 12px;border-radius:10px;border:1.5px solid rgba(212,175,95,.6);background:#07152D;color:#fff;font:inherit}
+button{padding:10px 20px;border:0;border-radius:999px;background:linear-gradient(#EDD28B,#C9A24E);color:#10244A;font:600 15px/1 inherit;cursor:pointer}
+button.ghost{background:transparent;color:#EBD08A;border:1.5px solid rgba(212,175,95,.7)}
+.warn{background:#4A2A12;border:1px solid #E0A458;color:#FFE2B8;border-radius:10px;padding:10px 14px;margin-top:12px;font-size:.92rem}
+.steps{margin:10px 0 0;padding-inline-start:20px;color:#D6DFEF;font-size:.92rem}
+.sheet{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
+.card{background:#F2E8D0;color:#14213F;border:3px solid #D4AF5F;border-radius:16px;padding:16px 14px 14px;text-align:center;break-inside:avoid;position:relative}
+.card:before{content:"";position:absolute;inset:6px;border:1px solid rgba(169,132,63,.6);border-radius:11px;pointer-events:none}
+.card img.logo{width:62%;margin:0 auto 4px;display:block}
+.card .t1{font:400 1.45rem/1.2 "Lalezar","Readex Pro",sans-serif;color:#12305E;margin:2px 0 0}
+.card .t2{font-size:.82rem;color:#5A5440;margin:0 0 8px}
+.card .qr{width:62%;max-width:230px;margin:0 auto;background:#fff;padding:9px;border-radius:12px;border:2px solid #D4AF5F}
+.card .qr svg{display:block;width:100%;height:auto}
+.card .tbl{display:inline-flex;gap:14px;margin-top:10px;padding:3px 22px 5px;border-radius:999px;background:linear-gradient(#EDD28B,#C9A24E);font:400 1.5rem/1.2 "Lalezar","Readex Pro",sans-serif;color:#10244A}
+.card .ph{margin:6px 0 0;font-weight:600;color:#12305E;direction:ltr;font-size:.9rem}
+@media(max-width:640px){.sheet{grid-template-columns:1fr}}
+@media print{
+  @page{size:A4;margin:10mm}
+  body{background:#fff}
+  .bar,.panel,h1,.muted,.noprint{display:none!important}
+  main{padding:0;max-width:none}
+  .sheet{grid-template-columns:repeat(2,1fr);gap:8mm}
+  .card{border-width:2.5px}
+}
+</style>
+</head>
+<body>
+<div class="bar"><strong>Fish Town · رموز QR</strong><a href="/admin">العودة للوحة الإدارة</a></div>
+<main>
+  <h1>رموز QR للطاولات</h1>
+  <p class="muted">اطبع بطاقة لكل طاولة. عندما يمسحها الزبون بكاميرا الهاتف تفتح له قائمة الطعام مباشرة، بدون تطبيق.</p>
+
+  <section class="panel">
+    <div class="row">
+      <div class="field"><label for="url">عنوان الموقع على الإنترنت</label><input id="url" dir="ltr" value="{{ settings.public_url or '' }}" placeholder="https://fishtown.ly"></div>
+      <div class="field sm"><label for="count">عدد الطاولات</label><input id="count" type="number" min="0" max="100" value="10"></div>
+      <button type="button" id="make">إنشاء الرموز</button>
+      <button type="button" class="ghost" id="print">طباعة</button>
+    </div>
+    <div class="warn" id="warn" hidden></div>
+    <ol class="steps">
+      <li>اكتب عنوان موقع المطعم الحقيقي على الإنترنت. يمكنك حفظه دائماً من لوحة الإدارة في خانة "عنوان موقع المطعم".</li>
+      <li>اختر عدد الطاولات. اجعله 0 إذا أردت رمزاً واحداً عاماً فقط.</li>
+      <li>اضغط طباعة، ثم قصّ البطاقات وضعها على الطاولات (يفضّل تغليفها).</li>
+    </ol>
+  </section>
+
+  <div class="sheet" id="sheet"></div>
+</main>
+<script src="/static/vendor/qrcode.js"></script>
+<script>
+const HOST={{ host_url|tojson }};
+const PHONE={{ ([settings.phone, settings.phone2]|select|join('  ·  '))|tojson }};
+const $=id=>document.getElementById(id);
+function clean(u){u=(u||'').trim();if(!u)return '';if(!/^https?:\/\//i.test(u))u='https://'+u;return u.replace(/\/+$/,'');}
+function isLocal(u){return /^https?:\/\/(localhost|127\.|0\.0\.0\.0|\[::1\]|192\.168\.|10\.|172\.(1[6-9]|2\d|3[01])\.)/i.test(u);}
+function svg(text){const q=qrcode(0,'M');q.addData(text);q.make();return q.createSvgTag({cellSize:4,margin:0,scalable:true});}
+function card(link,label){
+  return `<article class="card"><img class="logo" src="/static/assets/fishtown-logo-transparent.png" alt="Fish Town">
+  <p class="t1">امسح الرمز لعرض قائمة الطعام</p><p class="t2" dir="ltr">Scan to view our menu</p>
+  <div class="qr">${svg(link)}</div>${label}${PHONE?`<p class="ph">${PHONE}</p>`:''}</article>`;
+}
+function build(){
+  const base=clean($('url').value)||HOST;
+  const w=$('warn');
+  if(isLocal(base)){w.hidden=false;w.textContent='هذا العنوان يعمل على جهازك أو شبكتك فقط. هواتف الزبائن لن تفتحه. استخدم عنوان الموقع الحقيقي على الإنترنت قبل الطباعة.';}
+  else w.hidden=true;
+  const n=Math.max(0,Math.min(100,parseInt($('count').value||'0',10)));
+  let html='';
+  if(n===0)html=card(base+'/?src=qr','');
+  else for(let i=1;i<=n;i++)html+=card(`${base}/?table=${i}`,`<div class="tbl"><span>طاولة ${i}</span><span dir="ltr">Table ${i}</span></div>`);
+  $('sheet').innerHTML=html;
+}
+$('make').onclick=build;
+$('print').onclick=()=>{build();setTimeout(()=>window.print(),150);};
+build();
+</script>
+</body>
+</html>

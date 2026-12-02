@@ -1,0 +1,64 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>إدارة القائمة | Fish Town</title><link rel="stylesheet" href="/static/css/site.css"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet"></head><body>
+<header class="top"><div class="brand"><img src="/static/assets/fishtown-logo.jpg"><div><strong>Fish Town Restaurant</strong><small>مطعم مدينة الأسماك · لوحة الإدارة</small></div></div><div class="row"><a class="btn light" href="/admin/qr">رموز QR للطاولات</a><a class="btn light" href="/" target="_blank">عرض القائمة</a><a class="btn light" href="/admin/logout">تسجيل الخروج</a></div></header>
+<main class="container"><div class="row" style="justify-content:space-between"><div><h1 style="margin-bottom:2px">إدارة قائمة الطعام</h1><p class="muted" style="margin-top:0">أضف الأطباق، عدّل الأسعار، وارفع الصور وحدد المتوفر اليوم.</p></div><span class="badge">نسخة تجريبية قابلة للتطوير</span></div>
+{% with messages=get_flashed_messages(with_categories=true) %}{% for category,message in messages %}<div class="flash {{category}}">{{message}}</div>{% endfor %}{% endwith %}
+<section class="panel"><h2 id="form-title">إضافة طبق جديد</h2><form method="post" action="/admin/dishes/save" enctype="multipart/form-data" id="dish-form"><input type="hidden" name="dish_id" id="dish_id"><input type="hidden" name="existing_image" id="existing_image">
+<div class="grid"><div class="field"><label>القسم</label><select name="category" id="category"><option value="fresh-fish">الأسماك الطازجة</option><option value="grilled">الأسماك المشوية</option><option value="fried">الأسماك المقلية</option><option value="libyan">أطباق ليبية</option><option value="seafood">مأكولات بحرية</option><option value="platters">أطباق مشكلة</option><option value="rice-pasta">أرز ومكرونة</option><option value="starters">مقبلات وسلطات</option><option value="soups">شوربات</option><option value="desserts">حلويات</option><option value="drinks">مشروبات</option></select></div>
+<div class="field"><label>الترتيب في القائمة</label><input type="number" name="sort_order" id="sort_order" value="0"></div>
+<div class="field"><label>اسم الطبق بالعربية *</label><input name="name_ar" id="name_ar" required></div><div class="field"><label>اسم الطبق بالإنجليزية</label><input name="name_en" id="name_en"></div>
+<div class="field"><label>الوصف بالعربية</label><textarea name="description_ar" id="description_ar"></textarea></div><div class="field"><label>الوصف بالإنجليزية</label><textarea name="description_en" id="description_en"></textarea></div>
+<div class="field"><label>السعر بالدينار الليبي (اتركه فارغاً إذا كان حسب الوزن)</label><input type="number" step="0.01" min="0" name="price" id="price" placeholder="مثلاً 45.00"></div><div class="field"><label>ملاحظة السعر بالعربية</label><input name="price_note_ar" id="price_note_ar" placeholder="مثلاً السعر حسب الوزن"></div>
+<div class="field"><label>ملاحظة السعر بالإنجليزية</label><input name="price_note_en" id="price_note_en" placeholder="e.g. Price by weight"></div><div class="field"><label>صورة الطبق (JPG, PNG, WEBP – بحد أقصى 5MB)</label><input type="file" name="image_file" accept=".jpg,.jpeg,.png,.webp"></div>
+</div><label class="row" style="margin:10px 0"><input type="checkbox" name="available" id="available" checked> متوفر حالياً للطلب / العرض</label>
+<div class="row"><button type="submit">حفظ الطبق</button><button type="button" class="secondary" onclick="resetForm()">إلغاء / طبق جديد</button></div></form></section>
+<section class="panel" style="margin-top:18px"><h2>معلومات المطعم والصور</h2><p class="muted small" style="margin-top:0">تظهر هذه المعلومات في الصفحة الرئيسية. أي خانة فارغة تُخفى تلقائياً من الموقع.</p>
+<form method="post" action="/admin/settings/save" enctype="multipart/form-data">
+<div class="grid">
+<div class="field"><label>رقم الهاتف</label><input name="phone" value="{{settings.phone}}" dir="ltr"></div>
+<div class="field"><label>رقم هاتف ثانٍ (اختياري)</label><input name="phone2" value="{{settings.phone2}}" dir="ltr" placeholder="092 038 1111"></div>
+<div class="field"><label>واتساب (رقم بالصيغة الدولية، مثال 218910381111)</label><input name="whatsapp" value="{{settings.whatsapp}}" dir="ltr"></div>
+<div class="field"><label>العنوان بالعربية</label><input name="address_ar" value="{{settings.address_ar}}"></div>
+<div class="field"><label>العنوان بالإنجليزية</label><input name="address_en" value="{{settings.address_en}}" dir="ltr"></div>
+<div class="field"><label>ساعات العمل بالعربية (يمكنك كتابة أكثر من سطر)</label><textarea name="hours_ar" rows="3" placeholder="مثلاً يومياً من 12 ظهراً حتى 12 ليلاً">{{settings.hours_ar}}</textarea></div>
+<div class="field"><label>ساعات العمل بالإنجليزية (يمكنك كتابة أكثر من سطر)</label><textarea name="hours_en" rows="3" dir="ltr" placeholder="e.g. Daily 12 PM to 12 AM">{{settings.hours_en}}</textarea></div>
+<div class="field"><label>رابط الموقع على الخريطة (Google Maps)</label><input name="maps_url" value="{{settings.maps_url}}" dir="ltr" placeholder="https://maps.google.com/..."></div>
+<div class="field"><label>عنوان موقع المطعم على الإنترنت (يُستخدم في رموز QR)</label><input name="public_url" value="{{settings.public_url}}" dir="ltr" placeholder="https://fishtown.ly"></div>
+<div class="field"><label>رابط فيسبوك</label><input name="facebook" value="{{settings.facebook}}" dir="ltr"></div>
+<div class="field"><label>رابط إنستغرام</label><input name="instagram" value="{{settings.instagram}}" dir="ltr"></div>
+</div>
+<h3 style="margin:18px 0 4px">العروض والهدايا (اختياري، يظهر التبويب فقط إذا كتبت عرضاً)</h3>
+<p class="small" style="margin:0 0 8px">اكتب كل عرض في سطر مستقل. لإضافة عنوان وتفاصيل افصل بينهما بالعلامة | مثال: <b>خصم 20% | كل يوم أربعاء على الأطباق المشوية</b></p>
+<div class="grid">
+<div class="field"><label>العروض بالعربية</label><textarea name="offers_ar" rows="5">{{settings.offers_ar}}</textarea></div>
+<div class="field"><label>العروض بالإنجليزية</label><textarea name="offers_en" rows="5" dir="ltr">{{settings.offers_en}}</textarea></div>
+<div class="field"><label>صورة العروض (اختياري، مثل بوستر عرض)</label>{% if settings.offers_image %}<div class="row"><img src="{{settings.offers_image}}" alt="" style="width:84px;height:62px;object-fit:cover;border-radius:8px"><label class="row small"><input type="checkbox" name="remove_offers_image"> حذف الصورة</label></div>{% endif %}<input type="file" name="offers_image" accept=".jpg,.jpeg,.png,.webp"></div>
+</div>
+<h3 style="margin:18px 0 4px">عن المطعم والمعلومات المهمة (اختياري، تظهر فقط إذا كتبتها)</h3>
+<div class="grid">
+<div class="field"><label>قصة المطعم بالعربية (قسم "عن المطعم")</label><textarea name="about_ar" rows="5">{{settings.about_ar}}</textarea></div>
+<div class="field"><label>قصة المطعم بالإنجليزية</label><textarea name="about_en" rows="5" dir="ltr">{{settings.about_en}}</textarea></div>
+<div class="field"><label>معلومات مهمة بالعربية (الحجز، اللباس، المواقف، الأطفال، الدفع...)</label><textarea name="notes_ar" rows="5">{{settings.notes_ar}}</textarea></div>
+<div class="field"><label>معلومات مهمة بالإنجليزية</label><textarea name="notes_en" rows="5" dir="ltr">{{settings.notes_en}}</textarea></div>
+<div class="field"><label>صورة قسم "عن المطعم"</label>{% if settings.about_image %}<div class="row"><img src="{{settings.about_image}}" alt="" style="width:84px;height:62px;object-fit:cover;border-radius:8px"><label class="row small"><input type="checkbox" name="remove_about_image"> حذف الصورة</label></div>{% endif %}<input type="file" name="about_image" accept=".jpg,.jpeg,.png,.webp"></div>
+</div>
+<h3 style="margin:18px 0 4px">فيديو زيارة مميزة (MP4 أو WEBM أو MOV – بحد أقصى 80MB)</h3><p class="muted small" style="margin-top:0">يظهر في قسم خاص بالصفحة الرئيسية. تأكد من موافقة صاحب الفيديو قبل نشره، واذكر اسمه واحذف الفيديو من هنا متى شئت.</p>
+<div class="grid">
+<div class="field"><label>الفيديو</label>{% if settings.video_file %}<div class="row"><video src="{{settings.video_file}}" style="width:84px;height:120px;object-fit:cover;border-radius:8px" muted></video><label class="row small"><input type="checkbox" name="remove_video_file"> حذف الفيديو</label></div>{% endif %}<input type="file" name="video_file" accept=".mp4,.webm,.mov,video/*"></div>
+<div class="field"><label>عنوان القسم بالعربية</label><input name="video_title_ar" value="{{settings.video_title_ar}}"></div>
+<div class="field"><label>عنوان القسم بالإنجليزية</label><input name="video_title_en" value="{{settings.video_title_en}}" dir="ltr"></div>
+<div class="field"><label>اسم صاحب الفيديو</label><input name="video_credit" value="{{settings.video_credit}}"></div>
+<div class="field"><label>رابط حسابه (اختياري، مثال رابط تيك توك)</label><input name="video_credit_url" value="{{settings.video_credit_url}}" dir="ltr" placeholder="https://www.tiktok.com/@..."></div>
+</div>
+<h3 style="margin:18px 0 4px">صور الموقع (JPG, PNG, WEBP – بحد أقصى 5MB للصورة)</h3>
+<div class="grid">
+{% for key, label in [('hero_image','الصورة الرئيسية (صفحة الترحيب في الكتاب)'),('gallery_1','معرض الصور 1'),('gallery_2','معرض الصور 2'),('gallery_3','معرض الصور 3'),('gallery_4','معرض الصور 4')] %}
+<div class="field"><label>{{label}}</label>{% if settings[key] %}<div class="row"><img src="{{settings[key]}}" alt="" style="width:84px;height:62px;object-fit:cover;border-radius:8px"><label class="row small"><input type="checkbox" name="remove_{{key}}"> حذف الصورة</label></div>{% endif %}<input type="file" name="{{key}}" accept=".jpg,.jpeg,.png,.webp"></div>
+{% endfor %}
+</div>
+<div class="row" style="margin-top:12px"><button type="submit">حفظ المعلومات</button></div></form></section>
+<section class="panel" style="margin-top:18px"><div class="row" style="justify-content:space-between"><h2 style="margin:0">الأطباق الحالية ({{dishes|length}})</h2><span class="muted small">الأطباق التجريبية لا تمثل قائمة المطعم الرسمية</span></div><div class="dish-list">
+{% for d in dishes %}<article class="dish-row"><img src="{{d['image'] if d['image'] else '/static/assets/fishtown-logo.jpg'}}" alt=""><div><h3>{{d['name_ar']}} <span class="muted small">{{d['name_en']}}</span></h3><p>{{d['description_ar']}}</p><div class="row"><span class="badge">{{d['category']}}</span>{% if d['available'] %}<span class="badge">متوفر</span>{% else %}<span class="badge off">غير متوفر</span>{% endif %}{% if d['is_sample'] %}<span class="badge off">بيانات تجريبية</span>{% endif %}<strong class="small">{% if d['price'] is not none %}{{'%.2f'|format(d['price'])}} د.ل{% else %}{{d['price_note_ar'] or 'السعر غير محدد'}}{% endif %}</strong></div></div><div class="actions"><button type="button" class="secondary" onclick='editDish({{dict(d)|tojson}})'>تعديل</button><form method="post" action="/admin/dishes/{{d['id']}}/toggle"><button class="secondary" type="submit">{% if d['available'] %}إخفاء{% else %}إظهار{% endif %}</button></form><form method="post" action="/admin/dishes/{{d['id']}}/delete" onsubmit="return confirm('هل تريد حذف هذا الطبق؟')"><button class="danger" type="submit">حذف</button></form></div></article>{% else %}<p class="muted">لا توجد أطباق بعد. أضف أول طبق من النموذج أعلاه.</p>{% endfor %}</div></section></main><footer class="footer">Fish Town Restaurant · مطعم مدينة الأسماك · طرابلس</footer>
+<script>
+function editDish(d){document.getElementById('form-title').textContent='تعديل الطبق';for(const k of ['dish_id','category','name_ar','name_en','description_ar','description_en','price','price_note_ar','price_note_en','sort_order']){const el=document.getElementById(k);if(el)el.value=d[k]??'';}document.getElementById('existing_image').value=d.image||'';document.getElementById('available').checked=!!d.available;window.scrollTo({top:0,behavior:'smooth'});}
+function resetForm(){document.getElementById('dish-form').reset();document.getElementById('dish_id').value='';document.getElementById('existing_image').value='';document.getElementById('sort_order').value='0';document.getElementById('form-title').textContent='إضافة طبق جديد';}
+</script></body></html>
